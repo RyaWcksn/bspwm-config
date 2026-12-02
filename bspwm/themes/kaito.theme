@@ -1,0 +1,19 @@
+# kaito (base16)
+base00='#0a0d14'
+base01='#101424'
+base02='#1a2238'
+base03='#504440'
+base04='#8fa3cc'
+base05='#eef2fa'
+base06='#ffffff'
+base07='#cce0ff'
+base08='#2b5cff'
+base09='#759aff'
+base0A='#e6a100'
+base0B='#00d9ff'
+base0C='#8ce8ff'
+base0D='#1a44cc'
+base0E='#b0c4de'
+base0F='#ff3355'
+# optional overrides: accent (default base08), accent_fg (default base00)
+accent_fg=$base06   # white text reads better on royal blue

@@ -1,0 +1,18 @@
+# rin_len (base16)
+base00='#1a1a1c'
+base01='#242528'
+base02='#333438'
+base03='#5c5e65'
+base04='#b7adae'
+base05='#edebee'
+base06='#ffffff'
+base07='#fff79b'
+base08='#e68a00'
+base09='#fcda90'
+base0A='#ffd633'
+base0B='#ffea00'
+base0C='#e1e4e6'
+base0D='#ffaa00'
+base0E='#ffd29a'
+base0F='#ff3333'
+# optional overrides: accent (default base08), accent_fg (default base00)

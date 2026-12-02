@@ -1,0 +1,18 @@
+# luka (base16)
+base00='#141419'
+base01='#1c1c24'
+base02='#282934'
+base03='#65585a'
+base04='#d0b0b5'
+base05='#f7ebed'
+base06='#ffffff'
+base07='#ffdca3'
+base08='#ff7da0'
+base09='#ffb3c6'
+base0A='#e0a94a'
+base0B='#00e5ff'
+base0C='#ffd700'
+base0D='#cca043'
+base0E='#ffccd5'
+base0F='#ff2b55'
+# optional overrides: accent (default base08), accent_fg (default base00)

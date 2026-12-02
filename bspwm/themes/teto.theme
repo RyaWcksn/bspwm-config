@@ -1,0 +1,18 @@
+# teto (base16)
+base00='#121214'
+base01='#19191d'
+base02='#25262c'
+base03='#4e5058'
+base04='#a4a8b5'
+base05='#f5f6f8'
+base06='#ffffff'
+base07='#ffd9e2'
+base08='#ff2b55'
+base09='#ff6b8b'
+base0A='#e69d00'
+base0B='#ffcc00'
+base0C='#ff557f'
+base0D='#c7153a'
+base0E='#ffa6c9'
+base0F='#ff0033'
+# optional overrides: accent (default base08), accent_fg (default base00)

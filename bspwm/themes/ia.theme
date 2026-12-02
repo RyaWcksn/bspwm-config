@@ -1,0 +1,18 @@
+# ia (base16)
+base00='#0f0e17'
+base01='#171524'
+base02='#232038'
+base03='#595066'
+base04='#ab9ebb'
+base05='#f7f4fc'
+base06='#ffffff'
+base07='#e5deff'
+base08='#fca1ba'
+base09='#caa6ff'
+base0A='#f07178'
+base0B='#00f0ff'
+base0C='#84ffff'
+base0D='#a066ff'
+base0E='#ffd1dc'
+base0F='#ff3366'
+# optional overrides: accent (default base08), accent_fg (default base00)

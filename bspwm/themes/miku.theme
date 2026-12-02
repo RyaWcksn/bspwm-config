@@ -1,0 +1,19 @@
+# miku (base16)
+base00='#0d1117'
+base01='#161b22'
+base02='#21262d'
+base03='#484f58'
+base04='#b1bac4'
+base05='#f0f6fc'
+base06='#ffffff'
+base07='#f0f6fc'
+base08='#ff4d94'
+base09='#39c5bb'
+base0A='#82e8e1'
+base0B='#00ffcc'
+base0C='#59c2ff'
+base0D='#39c5bb'
+base0E='#b388ff'
+base0F='#ff0033'
+# optional overrides: accent (default base08), accent_fg (default base00)
+accent=$base0D   # signature teal instead of pink base08

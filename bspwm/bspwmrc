@@ -1,0 +1,71 @@
+#!/bin/sh
+xrdb -merge ~/.Xresources  # Xft.dpi scaling
+export MOZ_USE_XINPUT2=1  # Firefox: smooth pinch-zoom & touchpad scrolling
+
+# Start sxhkd if not already running
+pgrep -x sxhkd > /dev/null || sxhkd &
+
+# Monitors + desktops: turns on a connected external monitor (saved layout) and
+# splits 一..十 across screens. super + F7 for the menu. See scripts/display.sh
+$HOME/.config/bspwm/scripts/display.sh init
+
+# General bspwm configuration
+bspc config border_width              5
+bspc config window_gap                12
+bspc config pointer_follows_monitor   true
+bspc config remove_disabled_monitors  true
+bspc config remove_unplugged_monitors true
+bspc config merge_overlapping_monitors true  # mirror mode = one monitor
+
+bspc config split_ratio               0.52
+bspc config borderless_monocle        false
+bspc config gapless_monocle           false
+bspc config single_monocle            false
+
+# Border colors come from the active theme (super + F6 to switch)
+$HOME/.config/bspwm/scripts/theme.sh init
+
+# bspwm rules for specific applications
+bspc rule -a Gimp desktop='^8' state=floating follow=on
+bspc rule -a Chromium desktop='^2'
+bspc rule -a mplayer2 state=floating
+bspc rule -a Kupfer.py focus=on
+bspc rule -a Screenkey manage=off
+
+# Start essential services
+xsetroot -cursor_name left_ptr &
+# picom --config $HOME/.config/picom/picom.conf &  # disabled to save battery
+pgrep -x mpd > /dev/null || mpd &
+
+# Set wallpaper with feh
+feh \
+    --bg-scale -Z ~/.config/bspwm/assets/impulse_gundam.jpg \
+    --bg-fill ~/.config/bspwm/assets/space.jpg &
+
+# Notifications
+pgrep -x dunst > /dev/null || dunst &  # reads ~/.config/dunst/dunstrc + dunstrc.d/ (theme colors)
+
+# Keyboard layout and options
+setxkbmap -option caps:ctrl_modifier
+xset s 300 300 dpms 300 300 300  # screen off after 5 min idle (battery)
+pgrep -x xss-lock > /dev/null || xss-lock --transfer-sleep-lock -- $HOME/.config/bspwm/scripts/lock.sh 2>> $HOME/.cache/xss-lock.log &  # lock before sleep / screen off
+
+
+# Launch polybar
+$HOME/.config/polybar/launch.sh &
+
+# React to monitors being plugged / unplugged
+$HOME/.config/bspwm/scripts/display.sh watch > /dev/null 2>&1 &
+
+# Monitor low battery
+$HOME/.config/bspwm/scripts/low_batt.sh &
+
+#libinput-gestures: touchpad gestures
+libinput-gestures-setup restart
+
+# Kde connect
+# pgrep -x kdeconnect-indi > /dev/null || kdeconnect-indicator &  # kdeconnect not installed
+
+# Disable touchscreen
+xinput disable "ELAN Touchscreen" &
+pgrep -u "$USER" -x touchegg >/dev/null || touchegg &  # pinch-to-zoom client (daemon runs as root)
