@@ -1,0 +1,7 @@
+cloudflare-warp-bin
+google-chrome
+libinput-gestures
+neovim-git
+open-pencil-bin
+spotify
+yay

@@ -33,6 +33,17 @@ cd ~/bspwm-config
 moves anything already there to `<name>.pre-install`, and generates the theme color files.
 It is safe to re-run.
 
+### Packages (like `brew bundle`)
+
+[`packages/`](packages) holds this machine's explicitly installed packages
+(`pacman.txt` for the official repos, `aur.txt` for the AUR):
+
+```sh
+packages/pkg.sh install   # install everything on a fresh system (needs yay for the AUR list)
+packages/pkg.sh dump      # refresh the lists after installing/removing things
+packages/pkg.sh diff      # what's installed but not listed, and vice versa
+```
+
 ### Dependencies (Arch package names)
 
 | Purpose | Packages |
