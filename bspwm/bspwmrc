@@ -18,8 +18,8 @@ bspc config remove_unplugged_monitors true
 bspc config merge_overlapping_monitors true  # mirror mode = one monitor
 
 bspc config split_ratio               0.52
-bspc config borderless_monocle        false
-bspc config gapless_monocle           false
+bspc config borderless_monocle        true   # monocle (super + m): edge to edge
+bspc config gapless_monocle           true
 bspc config single_monocle            false
 
 # Border colors come from the active theme (super + F6 to switch)
@@ -27,15 +27,21 @@ $HOME/.config/bspwm/scripts/theme.sh init
 
 # bspwm rules for specific applications
 bspc rule -a Gimp desktop='^8' state=floating follow=on
-bspc rule -a Chromium desktop='^2'
+bspc rule -a Google-chrome desktop='^2'
 bspc rule -a mplayer2 state=floating
 bspc rule -a Kupfer.py focus=on
 bspc rule -a Screenkey manage=off
 
+# Small utility apps float instead of squashing the layout
+for app in pavucontrol org.pulseaudio.pavucontrol Blueman-manager Nm-connection-editor \
+           gnome-calculator Qalculate-gtk Galculator Lxappearance; do
+    bspc rule -a "$app" state=floating center=on
+done
+# Drop-down terminal (super + shift + Return, see scripts/scratchpad.sh)
+bspc rule -a '*:scratchpad' state=floating sticky=on center=on
+
 # Start essential services
 xsetroot -cursor_name left_ptr &
-# picom --config $HOME/.config/picom/picom.conf &  # disabled to save battery
-pgrep -x mpd > /dev/null || mpd &
 
 # Set wallpaper with feh
 feh \
@@ -47,9 +53,13 @@ pgrep -x dunst > /dev/null || dunst &  # reads ~/.config/dunst/dunstrc + dunstrc
 
 # Keyboard layout and options
 setxkbmap -option caps:ctrl_modifier
-xset s 300 300 dpms 300 300 300  # screen off after 5 min idle (battery)
 pgrep -x xss-lock > /dev/null || xss-lock --transfer-sleep-lock -- $HOME/.config/bspwm/scripts/lock.sh 2>> $HOME/.cache/xss-lock.log &  # lock before sleep / screen off
 
+
+# Optional extras (picom, eww dashboard, mpd, gestures, swallowing, touchegg, clipboard
+# history, night light, unclutter, screen-off timer) depend on the session mode:
+# 通常 normal starts them, 省電力 very light keeps them off. super + F9 to switch.
+$HOME/.config/bspwm/scripts/session-mode.sh init &
 
 # Launch polybar
 $HOME/.config/polybar/launch.sh &
@@ -60,12 +70,5 @@ $HOME/.config/bspwm/scripts/display.sh watch > /dev/null 2>&1 &
 # Monitor low battery
 $HOME/.config/bspwm/scripts/low_batt.sh &
 
-#libinput-gestures: touchpad gestures
-libinput-gestures-setup restart
+# Touchpad gestures (libinput-gestures) are started by session-mode.sh (off in 省電力 mode).
 
-# Kde connect
-# pgrep -x kdeconnect-indi > /dev/null || kdeconnect-indicator &  # kdeconnect not installed
-
-# Disable touchscreen
-xinput disable "ELAN Touchscreen" &
-pgrep -u "$USER" -x touchegg >/dev/null || touchegg &  # pinch-to-zoom client (daemon runs as root)

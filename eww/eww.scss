@@ -1,0 +1,402 @@
+// 漫画ページ dashboard styles. Theme colours: colors.scss (generated, follows super + F6).
+@import "colors";
+
+$serif: "Noto Serif CJK JP";
+$sans: "Noto Sans", "Noto Sans CJK JP";
+
+* {
+  all: unset;
+  font-family: $sans;
+  color: $fg;
+}
+
+// See-through page over the desktop; picom's screentone shader adds the dots.
+.backdrop {
+  background-color: rgba($bg, 0.86);
+}
+
+.page {
+  padding: 8px;
+}
+
+// ---------- manga panel ----------
+.panel {
+  background-color: rgba($bg, 0.93);
+  border: 4px solid $fg-bright;
+  // thin inner line, like a printed panel frame
+  box-shadow: inset 0 0 0 5px rgba($bg, 0.93), inset 0 0 0 6px rgba($fg, 0.35);
+  padding: 22px 26px 22px 0;
+}
+
+.caption {
+  background-color: $fg-bright;
+  padding: 12px 9px 10px 9px;
+  margin-top: -4px; // sit on the frame like a narration box
+}
+.caption-char {
+  color: $bg;
+  font-family: $serif;
+  font-weight: 900;
+  font-size: 20px;
+}
+
+.panel-body {
+  padding-left: 4px;
+}
+
+// ---------- clock ----------
+.clock-panel { }
+.greet {
+  font-family: $serif;
+  font-size: 22px;
+  color: $accent;
+}
+.time {
+  font-family: $serif;
+  font-weight: 900;
+  font-size: 130px;
+  color: $fg-bright;
+  margin-top: -10px;
+  margin-bottom: -18px;
+}
+.date {
+  font-size: 22px;
+  color: $fg;
+}
+
+// ---------- calendar ----------
+.calendar-panel { min-width: 520px; }
+.cal {
+  font-size: 15px;
+  padding: 4px;
+}
+.cal:selected {
+  background-color: $accent;
+  color: $accent-fg;
+}
+.cal.header, .cal.button { color: $fg-bright; }
+.cal:indeterminate { color: rgba($fg, 0.3); }
+
+// ---------- music ----------
+.music-panel { min-width: 560px; }
+.cover {
+  background-size: cover;
+  background-position: center;
+  border: 3px solid $fg-bright;
+}
+.song {
+  font-family: $serif;
+  font-weight: 900;
+  font-size: 26px;
+  color: $fg-bright;
+}
+.artist { font-size: 18px; color: $accent; }
+.album { font-size: 14px; color: rgba($fg, 0.6); }
+
+.seek {
+  min-height: 6px;
+  trough {
+    background-color: rgba($fg, 0.2);
+    min-height: 6px;
+  }
+  highlight {
+    background-color: $accent;
+    min-height: 6px;
+  }
+  slider { all: unset; }
+}
+
+.controls { margin-top: 10px; }
+.ctl {
+  font-family: $serif;
+  font-weight: 900;
+  font-size: 20px;
+  min-width: 46px;
+  min-height: 40px;
+  border: 2px solid $fg-bright;
+  background-color: rgba($bg, 0.6);
+}
+.ctl:hover { background-color: $fg-bright; color: $bg; }
+.ctl.play { background-color: $accent; color: $accent-fg; border-color: $accent; }
+.ctl.play:hover { background-color: $fg-bright; color: $bg; border-color: $fg-bright; }
+
+// playback modes: 反 repeat all, 乱 shuffle, 一 repeat one
+.ctl-sep {
+  min-width: 2px;
+  margin: 6px 4px;
+  background-color: rgba($fg, 0.3);
+}
+.mode {
+  font-family: $serif;
+  font-weight: 900;
+  font-size: 17px;
+  min-width: 40px;
+  min-height: 40px;
+  color: rgba($fg, 0.45);
+  border: 2px dashed rgba($fg, 0.35);
+}
+.mode:hover { color: $fg-bright; border-color: $fg-bright; }
+.mode.on {
+  color: $accent-fg;
+  background-color: $accent;
+  border: 2px solid $accent;
+}
+
+// ---------- battery ----------
+.battery-panel { }
+.big-pct {
+  min-width: 170px;   // never squeezed into "7…" by a long song title
+  font-family: $serif;
+  font-weight: 900;
+  font-size: 72px;
+  color: $fg-bright;
+}
+.bat-status { font-size: 20px; color: $accent; }
+.bat-left { font-size: 16px; }
+
+.graph-box {
+  margin: 14px 0 14px 0;
+  border-bottom: 2px solid rgba($fg, 0.35);
+}
+.power-graph { color: $accent; }
+.graph-label { font-size: 13px; color: rgba($fg, 0.7); }
+
+.stat { margin-top: 6px; }
+.stat-label { font-size: 15px; color: rgba($fg, 0.75); }
+.stat-value { font-size: 15px; font-weight: bold; color: $fg-bright; }
+
+// ---------- system ----------
+.system-panel { min-width: 200px; }
+.meter { margin-bottom: 4px; }
+.ring {
+  color: $accent;
+  background-color: rgba($fg, 0.15);
+}
+.ring-value { font-size: 17px; font-weight: bold; color: $fg-bright; }
+.ring-label {
+  font-family: $serif;
+  font-weight: 900;
+  font-size: 15px;
+}
+
+// ---------- notifications ----------
+.notif-panel { }
+.notif-head { margin-bottom: 12px; }
+.notif-count { font-size: 15px; color: rgba($fg, 0.75); }
+.notif-clear {
+  font-family: $serif;
+  font-weight: 900;
+  font-size: 14px;
+  padding: 3px 10px;
+  border: 2px solid $fg-bright;
+}
+.notif-clear:hover { background-color: $fg-bright; color: $bg; }
+
+.notif {
+  padding: 10px 6px 10px 12px;
+  border-left: 3px solid rgba($fg, 0.35);
+  background-color: rgba($surface, 0.55);
+}
+.notif:hover { border-left-color: $accent; background-color: rgba($surface, 0.9); }
+.notif.urgent { border-left-color: $alert; }
+.notif-icon {
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  border-radius: 6px;
+}
+.notif-badge {
+  background-color: $accent;
+  color: $accent-fg;
+  font-family: $serif;
+  font-weight: 900;
+  font-size: 20px;
+  border-radius: 6px;
+}
+.notif.urgent .notif-badge { background-color: $alert; }
+.notif-app { font-size: 12px; color: $accent; }
+.notif-ago { font-size: 12px; color: rgba($fg, 0.55); }
+.notif-summary { font-size: 15px; font-weight: bold; color: $fg-bright; }
+.notif-body { font-size: 13px; color: rgba($fg, 0.75); }
+.notif-x {
+  font-size: 18px;
+  color: rgba($fg, 0.5);
+  padding: 0 6px;
+}
+.notif-x:hover { color: $alert; }
+.notif-empty {
+  font-family: $serif;
+  font-size: 18px;
+  color: rgba($fg, 0.5);
+  margin-top: 40px;
+}
+
+// ---------- weather ----------
+.weather-panel { min-width: 330px; }
+.weather-empty { font-family: $serif; font-size: 18px; color: rgba($fg, 0.5); }
+.w-glyph {
+  font-family: $serif; font-weight: 900; font-size: 64px;
+  color: $bg; background-color: $fg-bright;
+  padding: 0 12px;
+}
+.w-temp { font-family: $serif; font-weight: 900; font-size: 44px; color: $fg-bright; }
+.w-desc { font-size: 17px; color: $accent; }
+.w-meta { font-size: 13px; color: rgba($fg, 0.75); }
+.w-days { margin-top: 4px; }
+.w-day {
+  border: 2px solid rgba($fg, 0.35);
+  padding: 4px 6px;
+}
+.w-day-wd { font-size: 12px; color: rgba($fg, 0.7); }
+.w-day-glyph { font-family: $serif; font-weight: 900; font-size: 22px; color: $fg-bright; }
+.w-day-t { font-size: 12px; }
+.w-place { font-size: 12px; color: rgba($fg, 0.5); }
+
+// ---------- quick toggles ----------
+.toggles { min-height: 86px; }
+.qt {
+  border: 3px solid $fg-bright;
+  background-color: rgba($bg, 0.93);
+  padding: 8px 4px;
+}
+.qt:hover { border-color: $accent; }
+.qt-glyph { font-family: $serif; font-weight: 900; font-size: 28px; color: $fg-bright; }
+.qt-label { font-size: 12px; color: rgba($fg, 0.75); }
+.qt.on { background-color: $fg-bright; }
+.qt.on .qt-glyph { color: $bg; }
+.qt.on .qt-label { color: rgba($bg, 0.8); }
+.qt.on:hover { background-color: $accent; border-color: $accent; }
+.qt.dim { border-style: dashed; border-color: rgba($fg, 0.35); }
+.qt.dim .qt-glyph, .qt.dim .qt-label { color: rgba($fg, 0.35); }
+
+// ---------- popups: shared ----------
+// Colour for the popups and the power menu (the dashboard keeps its ink look).
+$c-lock: $accent;        // teal (theme accent)
+$c-sleep: #8f7cff;       // violet
+$c-logout: #ffad4d;      // orange
+$c-reboot: #ff5fa2;      // pink
+$c-off: $alert;          // red
+
+.osd, .toast, .rec {
+  background-color: rgba($bg, 0.92);
+  border: 4px solid $accent;
+  box-shadow: inset 0 0 0 2px rgba($bg, 0.92), inset 0 0 0 3px rgba($secondary, 0.5);
+}
+.osd-caption, .toast-caption {
+  margin-top: 0; padding: 10px 9px;
+  background-image: linear-gradient(to bottom, $accent, $secondary);
+}
+.osd-caption .caption-char, .toast-caption .caption-char { color: $accent-fg; }
+
+// OSD
+.osd { padding-right: 22px; }
+.osd-label { font-family: $serif; font-weight: 900; font-size: 18px; color: $fg-bright; }
+.osd-pct { font-family: $serif; font-weight: 900; font-size: 22px; color: $secondary; }
+.osd-bar {
+  trough { background-color: rgba($accent, 0.15); min-height: 14px; border: 2px solid rgba($accent, 0.7); }
+  progress { background-image: linear-gradient(to right, $accent, $secondary); min-height: 14px; }
+}
+.osd.muted { border-color: $alert; }
+.osd.muted .osd-caption { background-image: none; background-color: $alert; }
+.osd.muted .osd-pct { color: $alert; }
+.osd.muted .osd-bar progress { background-image: none; background-color: rgba($fg, 0.3); }
+
+// now playing
+.toast { padding-right: 18px; border-color: $c-reboot; }
+.toast .toast-caption { background-image: linear-gradient(to bottom, $c-reboot, $c-sleep); }
+.toast-cover { background-size: cover; background-position: center; border: 3px solid $c-reboot; }
+.toast-title { font-family: $serif; font-weight: 900; font-size: 18px; color: $fg-bright; }
+.toast-artist { font-size: 14px; color: $c-reboot; }
+.toast-album { font-size: 12px; color: rgba($fg, 0.6); }
+
+// recording
+@keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.2; } 100% { opacity: 1; } }
+.rec { padding: 0 8px 0 14px; border-color: $alert; box-shadow: none; background-color: rgba(darken($alert, 38%), 0.92); }
+.rec-dot { color: $alert; font-size: 20px; animation: blink 1.2s infinite; }
+.rec-label { font-family: $serif; font-weight: 900; font-size: 18px; color: $fg-bright; }
+.rec-time { font-family: monospace; font-size: 16px; color: $fg-bright; }
+.rec-stop {
+  font-family: $serif; font-weight: 900; font-size: 16px;
+  padding: 2px 10px; border: 2px solid $alert; color: $fg-bright; background-color: $alert;
+}
+.rec-stop:hover { background-color: $fg-bright; color: $alert; }
+
+// ---------- power menu ----------
+.pm-title {
+  font-family: $serif; font-weight: 900; font-size: 54px;
+  color: $accent-fg; padding: 0 18px;
+  background-image: linear-gradient(to right, $c-lock, $c-sleep, $c-reboot);
+}
+.pm-sub { font-size: 15px; color: rgba($fg, 0.75); margin-bottom: 6px; }
+.pm-img { background-size: cover; background-position: center; }
+.pm-shade { background-image: linear-gradient(to bottom, rgba($bg, 0) 55%, rgba($bg, 0.55) 100%); }
+.pm-text { padding: 14px 18px; }
+.pm-jp { font-family: $serif; font-weight: 900; font-size: 32px; color: $bg; }
+.pm-en { font-size: 14px; font-weight: bold; color: rgba($bg, 0.75); }
+.pm-confirm {
+  font-size: 13px; font-weight: bold; color: $fg-bright;
+  background-color: $bg; padding: 3px 8px; margin-bottom: 8px;
+}
+
+// one colour per panel: frame + label band
+@mixin pm-colour($c) {
+  border: 5px solid $c;
+  .pm-band { background-color: rgba($c, 0.92); }
+  &:hover { border-color: lighten($c, 12%); box-shadow: 0 0 0 3px rgba($c, 0.45); }
+  &:hover .pm-band { background-color: lighten($c, 8%); }
+}
+.pm-lock { @include pm-colour($c-lock); }
+.pm-suspend { @include pm-colour($c-sleep); }
+.pm-logout { @include pm-colour($c-logout); }
+.pm-reboot { @include pm-colour($c-reboot); }
+.pm-poweroff { @include pm-colour($c-off); }
+.pm-panel.confirm { border: 8px solid $fg-bright; }
+.pm-panel.confirm .pm-band { background-color: $alert; }
+.pm-panel.confirm .pm-jp, .pm-panel.confirm .pm-en { color: $fg-bright; }
+
+// ---------- colour on the dashboard ----------
+// One colour per panel: frame, inner line and the caption box.
+$c-sky: #4fb3ff;
+$c-green: #7bd88f;
+@mixin panel-colour($c) {
+  border-color: $c;
+  box-shadow: inset 0 0 0 5px rgba($bg, 0.93), inset 0 0 0 6px rgba($c, 0.45);
+  .caption { background-image: linear-gradient(to bottom, $c, darken($c, 12%)); }
+}
+.clock-panel    { @include panel-colour($c-lock); }
+.weather-panel  { @include panel-colour($c-sky); }
+.calendar-panel { @include panel-colour($c-sleep); }
+.music-panel    { @include panel-colour($c-reboot); }
+.battery-panel  { @include panel-colour($c-green); }
+.system-panel   { @include panel-colour($c-logout); }
+.notif-panel    { @include panel-colour($secondary); }
+
+.time { color: $fg-bright; }
+.greet { color: $c-lock; }
+.w-glyph { background-image: linear-gradient(to bottom, $c-sky, darken($c-sky, 15%)); color: $bg; }
+.w-desc { color: $c-sky; }
+.w-day { border-color: rgba($c-sky, 0.45); }
+.cal:selected { background-color: $c-sleep; color: $bg; }
+.artist { color: $c-reboot; }
+.seek highlight { background-image: linear-gradient(to right, $c-reboot, $c-sleep); }
+.ctl.play { background-color: $c-reboot; border-color: $c-reboot; color: $bg; }
+.mode.on { background-color: $c-sleep; border-color: $c-sleep; color: $bg; }
+.bat-status { color: $c-green; }
+.power-graph { color: $c-green; }
+.ring { color: $c-logout; }
+
+// quick toggles: each lights up in its own colour
+@mixin qt-colour($c) {
+  &.on { background-color: $c; border-color: $c; }
+  &.on .qt-glyph { color: $bg; }
+  &.on .qt-label { color: rgba($bg, 0.8); }
+  &.on:hover { background-color: lighten($c, 10%); border-color: lighten($c, 10%); }
+  &:hover { border-color: $c; }
+}
+.qt { border-color: rgba($fg, 0.55); }
+.qt-wifi  { @include qt-colour($c-lock); }
+.qt-bt    { @include qt-colour($c-sky); }
+.qt-warp  { @include qt-colour($c-logout); }
+.qt-night { @include qt-colour($c-sleep); }
+.qt-dnd   { @include qt-colour($c-reboot); }
+.qt-mode  { @include qt-colour($c-green); }

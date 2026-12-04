@@ -23,7 +23,7 @@ link() {   # link <repo path> <target>
     echo "linked  $dst -> $src"
 }
 
-for d in bspwm sxhkd polybar dunst rofi alacritty picom touchegg tmux; do
+for d in bspwm sxhkd polybar dunst rofi alacritty picom touchegg tmux eww; do
     link "$d" "$cfg/$d"
 done
 link libinput-gestures.conf "$cfg/libinput-gestures.conf"

@@ -1,0 +1,328 @@
+;; 漫画ページ dashboard — super + d to show / hide, click empty space to close,
+;; super + alt + d force-closes it if it ever gets stuck.
+;; Click actions run detached (setsid -f): eww kills onclick commands after 200 ms.
+;; Layout is a manga page: panels with thick frames and vertical (縦書き) captions.
+;; Colours come from the active theme (colors.scss, written by bspwm/scripts/theme.sh).
+
+;; ---------- data ----------
+;; Polls only run while the dashboard is open (toggle.sh sets dash_open).
+(defvar dash_open false)
+
+(defpoll clock :run-while dash_open :interval "5s" :initial '{"hm":"--:--","md":"","year":"","wd":"","greet":""}'
+  "scripts/clock.sh")
+
+(defpoll bat :run-while dash_open :interval "20s"
+  :initial '{"pct":0,"status":"","watts":"0","left":"","today_h":"0","today_wh":"0","today_avg":"0"}'
+  "scripts/battery.py")
+
+(defpoll power :run-while dash_open :interval "5s" :initial "0"
+  "awk '{printf \"%.1f\", $1/1e6}' /sys/class/power_supply/BAT0/power_now")
+
+(defpoll notifs :run-while dash_open :interval "4s" :initial '{"count":0,"items":[]}'
+  "scripts/notifications.sh")
+
+(deflisten music :initial '{"status":"stopped","title":"","artist":"","album":"","cover":""}'
+  "scripts/music.sh")
+
+(defpoll progress :run-while dash_open :interval "2s" :initial "0"
+  "mpc status '%percenttime%' 2>/dev/null | tr -dc '0-9' || echo 0")
+
+(defpoll weather :run-while dash_open :interval "10m" :initial '{"ok":false}'
+  "scripts/weather.sh")
+
+(defpoll toggles :run-while dash_open :interval "4s"
+  :initial '{"wifi":false,"bt":false,"warp":false,"night":false,"has_night":false,"dnd":false,"light":false}'
+  "scripts/toggles.sh")
+
+;; popups (scripts/popup.sh, scripts/powermenu.sh)
+(defvar osd '{"kind":"volume","glyph":"音","label":"音量","pct":0,"muted":false}')
+(defvar rec_on false)
+(defpoll rec_time :run-while rec_on :interval "1s" :initial "00:00" "scripts/rec-time.sh")
+(defvar pm_confirm "")
+(defvar pm_dir "")
+
+;; ---------- building blocks ----------
+;; Vertical caption (縦書き): one character per line, like manga narration boxes.
+(defwidget caption [chars]
+  (box :class "caption" :orientation "v" :valign "start" :space-evenly false
+    (for c in chars
+      (label :class "caption-char" :text c))))
+
+;; A manga panel: frame + vertical caption on the left + content.
+;; title is a JSON list of characters, e.g. '["時","計"]'
+(defwidget panel [title ?class ?grow]
+  (box :class "panel ${class ?: ''}" :space-evenly false :spacing 18 :hexpand {grow ?: false}
+    (caption :chars title)
+    (box :class "panel-body" :hexpand true :orientation "v" :space-evenly false
+      (children))))
+
+(defwidget stat [label value]
+  (box :class "stat" :space-evenly false :spacing 10
+    (label :class "stat-label" :text "[ ${label} ]")
+    (label :class "stat-value" :hexpand true :halign "end" :text value)))
+
+;; ---------- panels ----------
+(defwidget clock-panel []
+  (panel :title '["時","計"]' :class "clock-panel" :grow true
+    (label :class "greet" :halign "start" :text "${clock.greet}、")
+    (label :class "time" :halign "start" :text {clock.hm})
+    (label :class "date" :halign "start" :truncate false :text "${clock.year}${clock.md}・${clock.wd}")))
+
+(defwidget calendar-panel []
+  (panel :title '["暦"]' :class "calendar-panel"
+    (calendar :class "cal" :show-heading true :show-day-names true)))
+
+;; 天気: now (big kanji + temperature) and the next three days
+(defwidget weather-panel []
+  (panel :title '["天","気"]' :class "weather-panel"
+    (box :orientation "v" :space-evenly false :spacing 10 :visible {!weather.ok}
+      (label :class "weather-empty" :halign "start" :text "空模様を確認中…"))
+    (box :orientation "v" :space-evenly false :spacing 8 :visible {weather.ok ?: false}
+      (box :space-evenly false :spacing 16
+        (label :class "w-glyph" :text {weather.glyph ?: ""})
+        (box :orientation "v" :space-evenly false :valign "center"
+          (label :class "w-temp" :halign "start" :text "${weather.temp ?: ''}°")
+          (label :class "w-desc" :halign "start" :text {weather.desc ?: ""})))
+      (label :class "w-meta" :halign "start"
+             :text "体感 ${weather.feels ?: ''}° ・ 湿度 ${weather.hum ?: ''}% ・ 降水 ${weather.rain ?: ''}%")
+      (box :class "w-days" :spacing 8
+        (for d in {weather.days ?: []}
+          (box :class "w-day" :orientation "v" :space-evenly false
+            (label :class "w-day-wd" :text {d.wd})
+            (label :class "w-day-glyph" :text {d.glyph})
+            (label :class "w-day-t" :text "${d.hi}°/${d.lo}°"))))
+      (label :class "w-place" :halign "start" :limit-width 30
+             :text "${weather.place ?: ''}${weather.stale ?: false ? '（前回の情報）' : ''}"))))
+
+;; 切替: quick toggles. Black panel = on.
+(defwidget qt [name glyph label on ?dim]
+  (button :class "qt qt-${name} ${on ? 'on' : ''} ${dim ?: false ? 'dim' : ''}" :hexpand true
+          :onclick "setsid -f $HOME/.config/eww/scripts/toggles.sh ${name}"
+    (box :orientation "v" :space-evenly false
+      (label :class "qt-glyph" :text glyph)
+      (label :class "qt-label" :text label))))
+
+(defwidget toggles-panel []
+  (box :class "toggles" :space-evenly true :spacing 12
+    (qt :name "wifi"  :glyph "網" :label "Wi-Fi"     :on {toggles.wifi})
+    (qt :name "bt"    :glyph "藍" :label "Bluetooth" :on {toggles.bt})
+    (qt :name "warp"  :glyph "盾" :label "WARP"      :on {toggles.warp})
+    (qt :name "night" :glyph "夜" :label "夜間モード" :on {toggles.night} :dim {!toggles.has_night})
+    (qt :name "dnd"   :glyph "静" :label "通知停止"   :on {toggles.dnd})
+    (qt :name "mode"  :glyph "省" :label "省電力"     :on {toggles.light})))
+
+(defwidget music-panel []
+  (panel :title '["音","楽"]' :class "music-panel"
+    (box :space-evenly false :spacing 22 :vexpand true
+      (box :class "cover" :width 220 :height 220 :valign "start"
+           :style "background-image: url('${music.cover}');")
+      (box :orientation "v" :space-evenly false :spacing 8 :hexpand true :vexpand true
+        ;; one line, cut with … : a wrapping label asks for its full width and
+        ;; squeezes the panels next to it
+        (label :class "song" :halign "start" :limit-width 22
+               :text {music.status == "stopped" ? "静寂…" : music.title})
+        (label :class "artist" :halign "start" :limit-width 30 :text {music.artist})
+        (label :class "album" :halign "start" :limit-width 36 :text {music.album})
+        (box :vexpand true)
+        (scale :class "seek" :min 0 :max 100 :value progress :active false)
+        (box :class "controls" :space-evenly false :spacing 12 :halign "start"
+          (button :class "ctl" :onclick "mpc -q prev" :tooltip "前の曲" "前")
+          (button :class "ctl play" :onclick "mpc -q toggle"
+                  {music.status == "playing" ? "停" : "再"})
+          (button :class "ctl" :onclick "mpc -q next" :tooltip "次の曲" "次")
+          (box :class "ctl-sep")
+          ;; repeat all = repeat on, single off; repeat one = repeat on + single on
+          (button :class "mode ${music.repeat == 'on' && music.single == 'off' ? 'on' : ''}"
+                  :tooltip "反復：全曲リピート (repeat all)"
+                  :onclick {music.repeat == 'on' && music.single == 'off'
+                            ? "mpc -q repeat off"
+                            : "mpc -q repeat on; mpc -q single off"}
+                  "反")
+          (button :class "mode ${music.random == 'on' ? 'on' : ''}"
+                  :tooltip "シャッフル (random)"
+                  :onclick "mpc -q random" "乱")
+          (button :class "mode ${music.repeat == 'on' && music.single == 'on' ? 'on' : ''}"
+                  :tooltip "一曲リピート (repeat one)"
+                  :onclick {music.repeat == 'on' && music.single == 'on'
+                            ? "mpc -q single off; mpc -q repeat off"
+                            : "mpc -q repeat on; mpc -q single on"}
+                  "一"))))))
+
+(defwidget battery-panel []
+  (panel :title '["電","池"]' :class "battery-panel" :grow true
+    (box :space-evenly false :spacing 16
+      (label :class "big-pct" :truncate false :text "${bat.pct}%")
+      (box :orientation "v" :space-evenly false :valign "center"
+        (label :class "bat-status" :halign "start" :text {bat.status})
+        (label :class "bat-left" :halign "start" :text {bat.left})))
+    (overlay :class "graph-box"
+      (graph :class "power-graph" :value power :time-range "15m" :min 0 :max 30
+             :dynamic true :line-style "round" :thickness 2 :height 90)
+      (label :class "graph-label" :halign "end" :valign "start" :text "${power} W"))
+    (stat :label "本日の使用" :value "${bat.today_wh} Wh")
+    (stat :label "電池駆動" :value "${bat.today_h} 時間")
+    (stat :label "平均" :value "${bat.today_avg} W")))
+
+(defwidget meter [label value]
+  (box :class "meter" :orientation "v" :space-evenly false :spacing 6
+    (circular-progress :class "ring" :value value :thickness 9 :start-at 75
+                       :width 104 :height 104
+      (label :class "ring-value" :text "${round(value, 0)}%"))
+    (label :class "ring-label" :text label)))
+
+(defwidget system-panel []
+  (panel :title '["機","械"]' :class "system-panel"
+    (box :orientation "v" :spacing 14 :vexpand true
+      (meter :label "演算" :value {EWW_CPU.avg})
+      (meter :label "記憶" :value {EWW_RAM.used_mem_perc})
+      (meter :label "記録" :value {EWW_DISK["/"].used_perc}))))
+
+;; Notification history (dunst). Click: open it (Slack: jump to the channel,
+;; others: show it again), see scripts/notif-open.sh. ×: remove it.
+(defwidget notif-item [n]
+  (box :class "notif ${n.urgent ? 'urgent' : ''}" :space-evenly false :spacing 12
+    ;; app icon / picture, or a letter badge when the app sent none
+    (box :class "notif-icon" :width 40 :height 40 :valign "start" :visible {n.icon != ""}
+         :style "background-image: url('${n.icon}');")
+    (label :class "notif-badge" :width 40 :height 40 :valign "start" :visible {n.icon == ""}
+           :text {n.initial})
+    (eventbox :hexpand true :cursor "pointer" :onclick "setsid -f $HOME/.config/eww/scripts/notif-open.sh ${n.id}"
+      (box :orientation "v" :space-evenly false :spacing 3
+        (box :space-evenly false
+          (label :class "notif-app" :halign "start" :hexpand true :limit-width 24 :text {n.app})
+          (label :class "notif-ago" :halign "end" :text {n.ago}))
+        (label :class "notif-summary" :halign "start" :xalign 0 :wrap true :text {n.summary})
+        (label :class "notif-body" :halign "start" :xalign 0 :wrap true :visible {n.body != ""}
+               :text {n.body})))
+    (button :class "notif-x" :valign "start" :tooltip "削除"
+            :onclick "dunstctl history-rm ${n.id}" "×")))
+
+(defwidget notif-panel []
+  (panel :title '["通","知"]' :class "notif-panel"
+    (box :class "notif-head" :space-evenly false
+      (label :class "notif-count" :halign "start" :hexpand true :text "[ ${notifs.count} 件 ]")
+      (button :class "notif-clear" :visible {notifs.count > 0}
+              :onclick "dunstctl history-clear" "全消去"))
+    (scroll :vscroll true :hscroll false :vexpand true :class "notif-scroll"
+      (box :orientation "v" :space-evenly false :spacing 10
+        (label :class "notif-empty" :visible {notifs.count == 0} :text "静かな一日…")
+        (for n in {notifs.items}
+          (notif-item :n n))))))
+
+;; ---------- page ----------
+;; Left: two rows of panels sharing one width. Right: a tall notifications column.
+(defwidget page []
+  (box :class "page" :space-evenly false :spacing 16
+       :halign "center" :valign "center" :width 1840
+    (box :orientation "v" :space-evenly false :spacing 16 :hexpand true
+      (box :class "row" :space-evenly false :spacing 16 :height 300
+        (clock-panel)
+        (weather-panel)
+        (calendar-panel))
+      (toggles-panel)
+      (box :class "row" :space-evenly false :spacing 16 :height 470
+        (music-panel)
+        (battery-panel)
+        (system-panel)))
+    (box :width 400
+      (notif-panel))))
+
+(defwidget dashboard []
+  (eventbox :onclick "setsid -f $HOME/.config/eww/scripts/toggle.sh close" :class "backdrop"
+    (page)))
+
+(defwindow dashboard
+  :monitor 0
+  :geometry (geometry :x "0%" :y "0%" :width "100%" :height "100%" :anchor "center")
+  :stacking "fg"
+  :wm-ignore true
+  :windowtype "dialog"
+  (dashboard))
+
+
+;; ---------- popups ----------
+;; 1) volume / brightness OSD (scripts/popup.sh osd volume|brightness)
+(defwidget osd []
+  (box :class "osd ${osd.muted ? 'muted' : ''}" :space-evenly false :spacing 18
+    (box :class "caption osd-caption" :orientation "v" :valign "fill"
+      (label :class "caption-char" :text {osd.glyph}))
+    (box :orientation "v" :space-evenly false :valign "center" :hexpand true :spacing 8
+      (box :space-evenly false
+        (label :class "osd-label" :halign "start" :hexpand true :text {osd.label})
+        (label :class "osd-pct" :halign "end" :text {osd.muted ? "消音" : "${osd.pct}%"}))
+      (progress :class "osd-bar" :value {osd.pct > 100 ? 100 : osd.pct} :orientation "h"))))
+
+(defwindow osd
+  :monitor 0
+  :geometry (geometry :x "0px" :y "-90px" :width "440px" :height "96px" :anchor "bottom center")
+  :stacking "fg" :wm-ignore true :windowtype "notification"
+  (osd))
+
+;; 3) now playing (scripts/popup.sh song, from music.sh)
+(defwidget toast []
+  (eventbox :onclick "setsid -f eww close toast"
+    (box :class "toast" :space-evenly false :spacing 16
+      (box :class "caption toast-caption" :orientation "v" :valign "fill" :space-evenly false
+        (label :class "caption-char" :text "再")
+        (label :class "caption-char" :text "生"))
+      (box :class "toast-cover" :width 84 :height 84 :valign "center"
+           :style "background-image: url('${music.cover}');")
+      (box :orientation "v" :space-evenly false :valign "center" :hexpand true :spacing 4
+        (label :class "toast-title" :halign "start" :limit-width 26 :text {music.title})
+        (label :class "toast-artist" :halign "start" :limit-width 30 :text {music.artist})
+        (label :class "toast-album" :halign "start" :limit-width 34 :text {music.album})))))
+
+(defwindow toast
+  :monitor 0
+  :geometry (geometry :x "-24px" :y "80px" :width "440px" :height "110px" :anchor "top right")
+  :stacking "fg" :wm-ignore true :windowtype "notification"
+  (toast))
+
+;; 4) recording indicator (record.sh -> scripts/popup.sh rec on|off). Click 停 to stop.
+(defwidget rec []
+  (box :class "rec" :space-evenly false :spacing 12
+    (label :class "rec-dot" :text "●")
+    (label :class "rec-label" :text "録画")
+    (label :class "rec-time" :text rec_time)
+    (button :class "rec-stop" :tooltip "停止"
+            :onclick "setsid -f $HOME/.config/bspwm/scripts/record.sh stop" "停")))
+
+(defwindow rec
+  :monitor 0
+  :geometry (geometry :x "24px" :y "80px" :width "220px" :height "52px" :anchor "top left")
+  :stacking "fg" :wm-ignore true :windowtype "notification"
+  (rec))
+
+;; 2) power menu (scripts/powermenu.sh, super + shift + Escape)
+;; Log out / restart / power off ask for a second click (pm_confirm).
+(defwidget pm-panel [action jp en ?danger]
+  (eventbox :class "pm-panel pm-${action} ${danger ?: false ? 'danger' : ''} ${pm_confirm == action ? 'confirm' : ''}"
+            :cursor "pointer" :hexpand true
+            :onclick "setsid -f $HOME/.config/eww/scripts/powermenu.sh ${action}"
+    (overlay
+      (box :class "pm-img" :style "background-image: url('${pm_dir}/${action}.jpg');")
+      (box :class "pm-shade")
+      (box :orientation "v" :space-evenly false :valign "end" :class "pm-text pm-band"
+        (label :class "pm-confirm" :halign "start" :visible {pm_confirm == action}
+               :text "もう一度押す — click again")
+        (label :class "pm-jp" :halign "start" :text jp)
+        (label :class "pm-en" :halign "start" :text en)))))
+
+(defwidget powermenu []
+  (eventbox :class "backdrop" :onclick "setsid -f $HOME/.config/eww/scripts/powermenu.sh close"
+    (box :orientation "v" :space-evenly false :halign "center" :valign "center" :spacing 18
+      (box :class "pm-head" :space-evenly false :spacing 14
+        (label :class "pm-title" :text "電源")
+        (label :class "pm-sub" :valign "end" :text "Power — click outside to cancel"))
+      (box :class "pm-row" :spacing 16 :width 1500 :height 620
+        (pm-panel :action "lock"     :jp "ロック"     :en "Lock")
+        (pm-panel :action "suspend"  :jp "スリープ"   :en "Suspend")
+        (pm-panel :action "logout"   :jp "ログアウト" :en "Log out"   :danger true)
+        (pm-panel :action "reboot"   :jp "再起動"     :en "Restart"   :danger true)
+        (pm-panel :action "poweroff" :jp "電源オフ"   :en "Power off" :danger true)))))
+
+(defwindow powermenu
+  :monitor 0
+  :geometry (geometry :x "0%" :y "0%" :width "100%" :height "100%" :anchor "center")
+  :stacking "fg" :wm-ignore true :windowtype "dialog"
+  (powermenu))

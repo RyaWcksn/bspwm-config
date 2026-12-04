@@ -14,9 +14,11 @@ rofi/colors.rasi
 alacritty/colors.toml
 tmux/colors.conf
 dunst/dunstrc.d/99-theme.conf
+eww/colors.scss
 
 # --- machine-local state ---
 bspwm/display.conf
+bspwm/session.mode
 touchegg/.touchegg*.lock
 
 # --- contains a password; keep local only ---
@@ -33,3 +35,10 @@ bspwm/assets/*
 !bspwm/assets/impulse_gundam.jpg
 !bspwm/assets/space.jpg
 !bspwm/assets/wifi.png
+# power menu panels (eww/scripts/powermenu.sh)
+!bspwm/assets/saihate_3.jpg
+!bspwm/assets/sakuya_2.jpg
+!bspwm/assets/fuyuko2.jpg
+!bspwm/assets/hatsune_miku.jpg
+!bspwm/assets/sakuya_8.jpg
+bspwm/record.audio

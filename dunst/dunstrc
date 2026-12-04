@@ -40,7 +40,7 @@ show_indicators = no
 icon_position = left
 max_icon_size = 70
 sticky_history = yes
-history_length = 20
+history_length = 50   # the eww dashboard shows the latest 30
 browser = /usr/bin/google-chrome-stable
 always_run_script = true
 title = Dunst
@@ -64,3 +64,9 @@ timeout = 0
 foreground = "#ffffff"
 background = "#171524"
 frame_color = "#ff3366"
+
+# Save each notification's icon (apps often pass temp files that vanish),
+# so the eww dashboard's history panel can still show it later.
+[cache_icons]
+appname = "*"
+script = ~/.config/dunst/cache-icon.sh
